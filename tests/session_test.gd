@@ -11,3 +11,70 @@ func test_the_dragon_starts_on_open_floor_inside_a_wall() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	assert_true(session.board.is_solid(Vector2i(0, 0)))
 	assert_true(not session.board.is_solid(session.dragon.body[0]))
+
+
+func test_cargo_starts_on_unoccupied_floor() -> void:
+	for seed_value in range(20):
+		var session := Session.new(Vector2i(10, 10), seed_value)
+		assert_true(session.cargo != Session.NO_CARGO)
+		assert_true(not session.board.is_solid(session.cargo))
+		assert_true(not session.dragon.body.has(session.cargo))
+		assert_eq(session.score, 0)
+
+
+func test_collecting_cargo_grows_and_scores() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var previous_tail: Vector2i = session.dragon.body.back()
+	var previous_length := session.dragon.body.size()
+	session.cargo = Vector2i(6, 5)
+
+	session.tick()
+
+	assert_eq(session.score, 1)
+	assert_eq(session.dragon.body.size(), previous_length + 1)
+	assert_eq(session.dragon.body.back(), previous_tail)
+	assert_true(session.cargo != Session.NO_CARGO)
+	assert_true(not session.board.is_solid(session.cargo))
+	assert_true(not session.dragon.body.has(session.cargo))
+
+
+func test_moving_without_cargo_keeps_length_and_score() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var previous_length := session.dragon.body.size()
+	session.cargo = Vector2i(1, 1)
+
+	session.tick()
+
+	assert_eq(session.score, 0)
+	assert_eq(session.dragon.body.size(), previous_length)
+	assert_eq(session.cargo, Vector2i(1, 1))
+
+
+func test_same_seed_repeats_cargo_placement() -> void:
+	var first := Session.new(Vector2i(10, 10), 42)
+	var second := Session.new(Vector2i(10, 10), 42)
+	assert_eq(first.cargo, second.cargo)
+
+	first.cargo = Vector2i(6, 5)
+	second.cargo = Vector2i(6, 5)
+	first.tick()
+	second.tick()
+
+	assert_eq(first.cargo, second.cargo)
+
+
+func test_filling_the_available_floor_leaves_no_cargo() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var pickup := Vector2i(6, 5)
+
+	# Leave only the train's cells and the pickup cell open.
+	for cell in session.board.tiles:
+		if not session.dragon.body.has(cell) and cell != pickup:
+			session.board.tiles[cell] = "wall"
+	session.cargo = pickup
+
+	session.tick()
+
+	assert_eq(session.score, 1)
+	assert_eq(session.dragon.body.size(), 5)
+	assert_eq(session.cargo, Session.NO_CARGO)

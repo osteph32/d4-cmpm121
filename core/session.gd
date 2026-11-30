@@ -1,20 +1,45 @@
-## One run at the game: the board and the dragon on it, from the first tick until the
-## run ends. Rules that involve more than the dragon (food, score, what the dragon can
-## run into) belong here, so Dragon stays about movement and app/ only draws.
+## One run: movement, collect cargo, train grows, and score increases.
 class_name Session
 extends RefCounted
 
+signal cargo_collected(score: int)
+
+const NO_CARGO := Vector2i(-1, -1)
+
 var board: Board
 var dragon: Dragon
+var cargo := NO_CARGO
+var score := 0
+var _rng := RandomNumberGenerator.new()
 
 
-func _init(grid_size: Vector2i) -> void:
+func _init(grid_size: Vector2i, random_seed: int = 121) -> void:
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
+	_rng.seed = random_seed
+	_spawn_cargo()
 
 
-## One step of the rules. TODO for D4: food, growth, and collisions with the dragon's
-## own body and with solid tiles (board.is_solid). Each needs the dragon and something
-## else, which is why they go here rather than in Dragon.tick.
 func tick() -> void:
+	var previous_tail: Vector2i = dragon.body.back()
 	dragon.tick()
+
+	if cargo != NO_CARGO and dragon.body[0] == cargo:
+		dragon.body.append(previous_tail)
+		score += 1
+		_spawn_cargo()
+		cargo_collected.emit(score)
+
+
+func _spawn_cargo() -> void:
+	var available: Array[Vector2i] = []
+
+	for x in board.size.x:
+		for y in board.size.y:
+			var cell := Vector2i(x, y)
+			if not board.is_solid(cell) and not dragon.body.has(cell):
+				available.append(cell)
+
+	cargo = NO_CARGO
+	if not available.is_empty():
+		cargo = available[_rng.randi_range(0, available.size() - 1)]

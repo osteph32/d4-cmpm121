@@ -2,9 +2,9 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
-const TICK_SECONDS := 0.1
-const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
+const GRID := Vector2i(14, 14)
+const TICK_SECONDS := 0.2
+const CAMERA_OFFSET := Vector3(0, 16, 12)
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
 	"ui_down": Vector2i.DOWN,
@@ -16,13 +16,20 @@ var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
+var cargo_model := MeshInstance3D.new()
+var score_label := Label.new()
 var _clock := 0.0
 
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
+	_build_cargo()
+	_build_hud()
+	session.cargo_collected.connect(_on_cargo_collected)
 	_draw_dragon()
+	_draw_cargo()
+	_update_score(session.score)
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -38,21 +45,46 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 		session.tick()
 		_draw_dragon()
-	_follow(delta)
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
 func _build_stage() -> void:
 	add_child(Stage.new(session.board.tiles, meshes))
 	add_child(camera)
+	var board_center := Vector3(GRID.x / 2.0, 0, GRID.y / 2.0)
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+	camera.look_at(board_center)
+	camera.make_current()
 
 
-## Ease toward the head each frame, so the camera glides while the dragon steps.
-func _follow(delta: float) -> void:
-	var target := _center(session.dragon.body[0]) + CAMERA_OFFSET
-	camera.position = camera.position.lerp(target, 1 - exp(-3 * delta))
-	camera.look_at(camera.position - CAMERA_OFFSET)
+func _build_cargo() -> void:
+	cargo_model.mesh = meshes["cargo"]
+	add_child(cargo_model)
+
+
+func _build_hud() -> void:
+	var hud := CanvasLayer.new()
+	add_child(hud)
+	hud.add_child(score_label)
+	score_label.position = Vector2(20, 20)
+	score_label.add_theme_font_size_override("font_size", 24)
+	score_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Session emits this after updating growth, score, and cargo placement.
+func _on_cargo_collected(total: int) -> void:
+	_update_score(total)
+	_draw_cargo()
+
+
+func _update_score(total: int) -> void:
+	score_label.text = ("Cargo Train Game\nCargo collected: %d\nArrow keys to steer" % total)
+
+
+func _draw_cargo() -> void:
+	cargo_model.visible = session.cargo != Session.NO_CARGO
+	if cargo_model.visible:
+		cargo_model.position = _center(session.cargo)
 
 
 func _draw_dragon() -> void:

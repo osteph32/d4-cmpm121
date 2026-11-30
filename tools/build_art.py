@@ -89,13 +89,15 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#2f9e5b", metallic=0.2, roughness=0.45),
+        "#": pbr_material("Scales", "#8758DB", metallic=0.2, roughness=0.45),
         "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
         "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
         "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
         "s": pbr_material("Stone", "#9e9883", roughness=0.85),
         "t": pbr_material("Moss", "#6f8558", roughness=0.9),
         "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
+        "c": pbr_material("Cargo", "#ffb347", roughness=0.7),
+        "b": pbr_material("CargoBands", "#293544", metallic=0.5, roughness=0.4),
     })
 
 
@@ -191,6 +193,24 @@ def build_wall(bm):
         wwww
         """] * 3)
 
+def build_cargo(bm):
+    voxels(bm, ["""
+        ....
+        bccb
+        bccb
+        bbbb
+        """, """
+        ....
+        bccb
+        bccb
+        bccb
+        """, """
+        ....
+        bbbb
+        bccb
+        bbbb
+        """])
+
 
 PIECES = {  # the dragon kit; the game finds each mesh by these names
     "head": build_head,
@@ -201,6 +221,10 @@ PIECES = {  # the dragon kit; the game finds each mesh by these names
 TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one builder and one line
     "floor": build_floor,
     "wall": build_wall,
+}
+
+ITEMS = {
+    "cargo": build_cargo,
 }
 
 
@@ -237,7 +261,7 @@ def lay_out_kit(scene):
     """One row per registry, so a GLB viewer shows a tidy catalog instead of every piece
     stacked on the origin. Each mesh is still modeled around its own cell's center."""
     spacing = 1.5
-    for row, registry in enumerate([PIECES, TILES]):
+    for row, registry in enumerate([PIECES, TILES, ITEMS]):
         for column, (name, build) in enumerate(registry.items()):
             make_object(scene, name, build, location=(column * spacing, -row * spacing, 0))
 

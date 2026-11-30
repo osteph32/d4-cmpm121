@@ -5,8 +5,12 @@ to learn where your project is headed. Replace each _italic prompt_.
 
 ## Target
 
-_One or two sentences: what is this creature, what does it eat, where does it live,
-and what should playing feel like?_
+Cargo Train is a snake like game set in a nighttime freight yard. 
+The player guides a locomotive while collecting cargo crates. Every crate 
+adds one carriage and one point for each pickup. Our target board size is 
+14 × 14. The presentation uses simple train models, deep blue backgrounds 
+and scenery, as well as a warm amber lighting. Playing should feel calm 
+at first and increasingly tense as the train grows longer.
 
 ## Menu choices
 
