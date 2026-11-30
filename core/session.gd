@@ -3,6 +3,7 @@ class_name Session
 extends RefCounted
 
 signal cargo_collected(score: int)
+signal crashed
 
 const NO_CARGO := Vector2i(-1, -1)
 
@@ -10,6 +11,7 @@ var board: Board
 var dragon: Dragon
 var cargo := NO_CARGO
 var score := 0
+var over := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -21,10 +23,18 @@ func _init(grid_size: Vector2i, random_seed: int = 121) -> void:
 
 
 func tick() -> void:
+	if over:
+		return
 	var previous_tail: Vector2i = dragon.body.back()
 	dragon.tick()
 
-	if cargo != NO_CARGO and dragon.body[0] == cargo:
+	var head := dragon.body[0]
+	if board.is_solid(head) or (head != previous_tail and dragon.body.find(head, 1) != -1):
+		over = true
+		crashed.emit()
+		return
+
+	if cargo != NO_CARGO and head == cargo:
 		dragon.body.append(previous_tail)
 		score += 1
 		_spawn_cargo()

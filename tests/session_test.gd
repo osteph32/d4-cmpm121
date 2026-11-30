@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 
 func test_a_tick_moves_the_dragon_head() -> void:
 	var session := Session.new(Vector2i(10, 10))
+	session.dragon.turn(Vector2i.RIGHT)
 	session.tick()
 	assert_eq(session.dragon.body[0], Vector2i(6, 5))
 
@@ -27,6 +28,7 @@ func test_collecting_cargo_grows_and_scores() -> void:
 	var previous_tail: Vector2i = session.dragon.body.back()
 	var previous_length := session.dragon.body.size()
 	session.cargo = Vector2i(6, 5)
+	session.dragon.turn(Vector2i.RIGHT)
 
 	session.tick()
 
@@ -42,6 +44,7 @@ func test_moving_without_cargo_keeps_length_and_score() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	var previous_length := session.dragon.body.size()
 	session.cargo = Vector2i(1, 1)
+	session.dragon.turn(Vector2i.RIGHT)
 
 	session.tick()
 
@@ -63,6 +66,63 @@ func test_same_seed_repeats_cargo_placement() -> void:
 	assert_eq(first.cargo, second.cargo)
 
 
+func test_hitting_a_wall_ends_the_run() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	session.dragon.turn(Vector2i.UP)
+	for i in 4:
+		session.tick()
+		assert_true(not session.over)
+	session.tick()
+	assert_true(session.over)
+	assert_eq(session.dragon.body[0], Vector2i(5, 0))
+
+
+func test_biting_the_body_ends_the_run() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	session.dragon.turn(Vector2i.UP)
+	session.dragon.body = [
+		Vector2i(5, 4),
+		Vector2i(5, 5),
+		Vector2i(4, 5),
+		Vector2i(3, 5),
+		Vector2i(3, 4),
+		Vector2i(3, 3),
+		Vector2i(4, 3),
+		Vector2i(5, 3),
+		Vector2i(6, 3),
+	]
+	session.tick()
+	assert_true(session.over)
+
+
+func test_chasing_the_tail_into_the_cell_it_leaves_is_safe() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	session.dragon.turn(Vector2i.UP)
+	session.dragon.body = [
+		Vector2i(5, 4),
+		Vector2i(5, 5),
+		Vector2i(4, 5),
+		Vector2i(3, 5),
+		Vector2i(3, 4),
+		Vector2i(3, 3),
+		Vector2i(4, 3),
+		Vector2i(5, 3),
+	]
+	session.tick()
+	assert_true(not session.over)
+	assert_eq(session.dragon.body[0], Vector2i(5, 3))
+
+
+func test_a_crashed_session_stays_still() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	session.dragon.turn(Vector2i.UP)
+	for i in 5:
+		session.tick()
+	var body := session.dragon.body
+	session.tick()
+	assert_eq(session.dragon.body, body)
+
+
 func test_filling_the_available_floor_leaves_no_cargo() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	var pickup := Vector2i(6, 5)
@@ -72,6 +132,7 @@ func test_filling_the_available_floor_leaves_no_cargo() -> void:
 		if not session.dragon.body.has(cell) and cell != pickup:
 			session.board.tiles[cell] = "wall"
 	session.cargo = pickup
+	session.dragon.turn(Vector2i.RIGHT)
 
 	session.tick()
 

@@ -7,6 +7,7 @@ const MAX_QUEUED_TURNS := 2
 var size: Vector2i
 var body: Array[Vector2i] = []  # head first
 var heading := Vector2i.RIGHT
+var started := false
 var _turns: Array[Vector2i] = []  # turns wait here until the next tick (Command)
 
 
@@ -21,17 +22,19 @@ func _init(grid_size: Vector2i, length := 4) -> void:
 ## Queue a turn. Ignored if it would reverse into the neck or repeat the last turn,
 ## so two quick key presses within one tick still behave.
 func turn(direction: Vector2i) -> void:
+	started = true
 	var last: Vector2i = heading if _turns.is_empty() else _turns.back()
 	if direction == last or direction == -last or _turns.size() >= MAX_QUEUED_TURNS:
 		return
 	_turns.append(direction)
 
 
-## Advance one cell, taking the next queued turn first. Wrapping around the grid is a
-## placeholder: once Session ends the run at solid tiles, the dragon never reaches an edge.
+## Advance one cell, taking the next queued turn first. Stays still until the
+## first arrow key; Session ends the run at solid tiles, so the edge is never crossed.
 func tick() -> void:
+	if not started:
+		return
 	if not _turns.is_empty():
 		heading = _turns.pop_front()
-	var head := body[0] + heading
-	body.push_front(Vector2i(posmod(head.x, size.x), posmod(head.y, size.y)))
+	body.push_front(body[0] + heading)
 	body.pop_back()

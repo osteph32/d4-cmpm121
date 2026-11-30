@@ -27,6 +27,7 @@ func _ready() -> void:
 	_build_cargo()
 	_build_hud()
 	session.cargo_collected.connect(_on_cargo_collected)
+	session.crashed.connect(_on_crashed)
 	_draw_dragon()
 	_draw_cargo()
 	_update_score(session.score)
@@ -34,12 +35,18 @@ func _ready() -> void:
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	if session.over:
+		if event is InputEventKey and event.pressed:
+			_restart()
+		return
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			session.dragon.turn(DIRECTIONS[action])
 
 
 func _process(delta: float) -> void:
+	if session.over:
+		return
 	_clock += delta
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
@@ -79,6 +86,25 @@ func _on_cargo_collected(total: int) -> void:
 
 func _update_score(total: int) -> void:
 	score_label.text = ("Cargo Train Game\nCargo collected: %d\nArrow keys to steer" % total)
+
+
+func _on_crashed() -> void:
+	score_label.text = (
+		"The train derailed!\nCargo collected: %d\nPress any key to start again" % session.score
+	)
+
+
+func _restart() -> void:
+	session = Session.new(GRID)
+	session.cargo_collected.connect(_on_cargo_collected)
+	session.crashed.connect(_on_crashed)
+	for segment in segments:
+		segment.queue_free()
+	segments.clear()
+	_clock = 0.0
+	_draw_dragon()
+	_draw_cargo()
+	_update_score(session.score)
 
 
 func _draw_cargo() -> void:
