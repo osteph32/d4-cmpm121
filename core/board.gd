@@ -6,27 +6,31 @@ extends RefCounted
 
 ## What each tile kind means to the rules.
 const TILES := {
-	"floor": {"solid": false},
-	"wall": {"solid": true},
+	"track": {"solid": false},
+	"station": {"solid": false},
+	"tunnel": {"solid": true},
 }
 
 var size: Vector2i
 var tiles := {}  # Vector2i cell -> tile kind name
 
 
-## A floor ringed by walls: the default until you load levels from text files.
+## A track yard ringed by tunnels, with a station platform: the default until you
+## load levels from text files.
 static func bordered(grid_size: Vector2i) -> Board:
 	var board := Board.new()
 	board.size = grid_size
 	for x in grid_size.x:
 		for y in grid_size.y:
 			var edge := x == 0 or y == 0 or x == grid_size.x - 1 or y == grid_size.y - 1
-			board.tiles[Vector2i(x, y)] = "wall" if edge else "floor"
+			board.tiles[Vector2i(x, y)] = (
+				"tunnel" if edge else ("station" if y == 2 and x >= 2 and x <= 4 else "track")
+			)
 	return board
 
 
 func kind_at(cell: Vector2i) -> String:
-	return tiles.get(cell, "wall")  # off the board counts as wall
+	return tiles.get(cell, "tunnel")  # off the board counts as tunnel
 
 
 func is_solid(cell: Vector2i) -> bool:

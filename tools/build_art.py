@@ -9,14 +9,14 @@ deno task art:lts  uses Blender 4.5 LTS, for Intel Macs, which Blender 5 dropped
 deno task blender  opens art/dragon_kit.blend in the Blender app, to look around
 
 Every piece fills one 1x1 grid cell and is made by a builder function listed in
-PIECES (the dragon) or TILES (the ground). The starter's builders all use voxels(),
-but a builder can make any geometry: swap one out and the game picks it up by name.
+PIECES (the train) or TILES (the yard). The builders use voxels(), but a builder
+can make any geometry: swap one out and the game picks it up by name.
 
 Conventions the game relies on (Blender coordinates, Z up):
   - A cell spans x and y from -0.5 to 0.5. +Y is the direction of travel.
   - Openings must match Kit.OPENINGS in core/kit.gd: the head and tail join the
     body at the back and front, the turn joins the back and the right side.
-  - Floors lie with their top at z = 0; everything else stands on z = 0.
+  - Tiles lie with their top at z = 0; everything else stands on z = 0.
 
 Editing by hand in Blender instead:
   The game loads only art/dragon_kit.glb, never the .blend. After editing a .blend in
@@ -24,7 +24,7 @@ Editing by hand in Blender instead:
     Format: glTF Binary (.glb)        File: art/dragon_kit.glb
     Include: no Limit to boxes ticked; Cameras and Punctual Lights unticked
     Transform: +Y Up ticked           Mesh: Apply Modifiers ticked
-  and keep the object names (head, straight, turn, tail, floor, wall, ...).
+  and keep the object names (head, straight, turn, tail, track, station, tunnel).
   WARNING: deno task art rewrites BOTH art/dragon_kit.blend and art/dragon_kit.glb,
   erasing hand edits. Before editing, File > Save As a copy such as art/my_kit.blend
   (deno task blender art/my_kit.blend reopens it). The tradeoff: from then on the
@@ -89,13 +89,22 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#8758DB", metallic=0.2, roughness=0.45),
-        "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
-        "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
-        "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
-        "s": pbr_material("Stone", "#9e9883", roughness=0.85),
-        "t": pbr_material("Moss", "#6f8558", roughness=0.9),
-        "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
+        "k": pbr_material("Chassis", "#2c313b", metallic=0.5, roughness=0.5),
+        "o": pbr_material("Wheel", "#1b1d23", roughness=0.9),
+        "r": pbr_material("Crimson", "#9e3125", roughness=0.55),
+        "P": pbr_material("Roof", "#e3d3b4", roughness=0.8),
+        "y": pbr_material("Brass", "#d8a52c", metallic=1.0, roughness=0.3),
+        "d": pbr_material("Smokebox", "#24262c", roughness=0.7),
+        "w": pbr_material("LitWindow", "#ffd49a", emission="#ff9a3c", strength=1.2),
+        "h": pbr_material("Headlamp", "#fff2c0", emission="#ffe6a0", strength=4.0),
+        "m": pbr_material("MarkerLamp", "#ff6b4a", emission="#ff2a12", strength=3.5),
+        "G": pbr_material("Ballast", "#54504a", roughness=1.0),
+        "S": pbr_material("Sleeper", "#4a382a", roughness=0.9),
+        "R": pbr_material("Rail", "#9aa3ab", metallic=1.0, roughness=0.25),
+        "v": pbr_material("Paving", "#9a9587", roughness=0.9),
+        "L": pbr_material("LinePaint", "#e6b63c", roughness=0.7),
+        "C": pbr_material("Rock", "#34323a", roughness=0.95),
+        "M": pbr_material("Moss", "#556244", roughness=1.0),
         "c": pbr_material("Cargo", "#ffb347", roughness=0.7),
         "b": pbr_material("CargoBands", "#293544", metallic=0.5, roughness=0.4),
     })
@@ -127,71 +136,141 @@ def voxels(bm, layers, below_ground=0):
 
 def build_head(bm):
     voxels(bm, ["""
-        .##.
-        ####
-        ####
-        .##.
+        .kk.
+        okko
+        okko
+        .kk.
         """, """
-        ....
-        e##e
-        .##.
-        .##.
+        .dd.
+        rrrr
+        rrrr
+        .kk.
         """, """
+        yhhy
+        rwwr
+        rwwr
         ....
-        ....
-        *..*
-        ....
+        """, """
+        .dd.
+        .dd.
+        PPPP
+        .PP.
         """])
 
 
 def build_straight(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        .##.
-        .##.
+        .kk.
+        okko
+        okko
+        .kk.
+        """, """
+        .kk.
+        rrrr
+        rrrr
+        .kk.
         """, """
         ....
-        .*..
+        wrrw
+        wrrw
         ....
-        .*..
+        """, """
+        PPPP
+        PPPP
+        PPPP
+        PPPP
         """])
 
 
 def build_turn(bm):
     voxels(bm, ["""
         ....
-        .###
-        .###
-        .##.
+        okkk
+        okkk
+        .kk.
+        """, """
+        ....
+        rrrr
+        rrrr
+        .kk.
+        """, """
+        ....
+        rrrw
+        rrrw
+        ....
+        """, """
+        ....
+        PPPP
+        PPPP
+        .PP.
         """])
 
 
 def build_tail(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        ..#.
-        ..o.
+        .kk.
+        okko
+        okko
+        .kk.
+        """, """
+        .kk.
+        rrrr
+        rrrr
+        .kk.
+        """, """
+        ....
+        wrrw
+        wrrw
+        .mm.
+        """, """
+        ....
+        PPPP
+        PPPP
+        ....
         """])
 
 
-def build_floor(bm):
+def build_track(bm):
     voxels(bm, ["""
-        ssst
-        stss
-        ssss
-        tsss
+        GGGG
+        GGGG
+        GGGG
+        GGGG
+        """, """
+        GTTG
+        STTS
+        STTS
+        GTTG
+        """], below_ground=2)
+
+
+def build_station(bm):
+    voxels(bm, ["""
+        vLLv
+        vvvv
+        vvvv
+        vLLv
         """], below_ground=1)
 
 
-def build_wall(bm):
+def build_tunnel(bm):
     voxels(bm, ["""
-        wwww
-        wwww
-        wwww
-        wwww
-        """] * 3)
+        CCCC
+        CCCC
+        CCCC
+        CCCC
+        """, """
+        CMMC
+        CCCC
+        CCCC
+        CMMC
+        """, """
+        CCCC
+        CMCC
+        CCCM
+        CCCC
+        """])
+
 
 def build_cargo(bm):
     voxels(bm, ["""
@@ -212,15 +291,16 @@ def build_cargo(bm):
         """])
 
 
-PIECES = {  # the dragon kit; the game finds each mesh by these names
+PIECES = {  # the train kit; the game finds each mesh by these names
     "head": build_head,
     "straight": build_straight,
     "turn": build_turn,
     "tail": build_tail,
 }
 TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one builder and one line
-    "floor": build_floor,
-    "wall": build_wall,
+    "track": build_track,
+    "station": build_station,
+    "tunnel": build_tunnel,
 }
 
 ITEMS = {

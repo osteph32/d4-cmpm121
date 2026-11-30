@@ -31,7 +31,7 @@ already here from the starter; keep them accurate as you change things.
 | cell | one square of the grid | `Vector2i` |
 | session | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd` |
 | tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |
-| tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
+| tile kind | what a cell is made of, such as `track` or `tunnel` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
 | _word_ | _meaning_ | _where_ |
 
@@ -68,4 +68,4 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
+| Blender exports Principled BSDF emission to glTF; "If any component of emissiveFactor is greater than 1.0, the `KHR_materials_emissive_strength` extension will be used." | [Blender 5.2 glTF 2.0 manual, Materials → Emissive](https://docs.blender.org/manual/en/5.2/addons/import_export/scene_gltf2.html#emissive) | Set Headlamp 4, MarkerLamp 3.5, LitWindow 1.2 in `tools/build_art.py`; `deno task art` wrote those strengths into `art/dragon_kit.glb`, and `deno task kit` showed the lamps glowing in game. |

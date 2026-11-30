@@ -35,7 +35,7 @@ static func _use_vertex_colors(mesh: Mesh) -> void:
 			material.vertex_color_use_as_albedo = true
 
 
-## tiles maps each cell (Vector2i) to a kind name ("floor", "wall", ...); meshes maps
+## tiles maps each cell (Vector2i) to a kind name ("track", "tunnel", ...); meshes maps
 ## kind names to the kit's meshes. A new kind needs a mesh, not new code here.
 func _init(tiles: Dictionary, meshes: Dictionary) -> void:
 	rng.seed = 121

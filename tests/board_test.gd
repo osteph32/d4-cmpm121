@@ -9,11 +9,13 @@ func test_border_is_solid() -> void:
 
 
 func test_inside_is_open() -> void:
-	assert_eq(board.kind_at(Vector2i(2, 2)), "floor")
+	assert_eq(board.kind_at(Vector2i(2, 2)), "station")
+	assert_eq(board.kind_at(Vector2i(2, 1)), "track")
 	assert_true(not board.is_solid(Vector2i(2, 2)))
+	assert_true(not board.is_solid(Vector2i(2, 1)))
 
 
-func test_off_the_board_counts_as_wall() -> void:
+func test_off_the_board_counts_as_tunnel() -> void:
 	assert_true(board.is_solid(Vector2i(-1, 9)))
 
 

@@ -8,13 +8,13 @@ func test_a_tick_moves_the_dragon_head() -> void:
 	assert_eq(session.dragon.body[0], Vector2i(6, 5))
 
 
-func test_the_dragon_starts_on_open_floor_inside_a_wall() -> void:
+func test_the_dragon_starts_on_open_track_inside_a_tunnel() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	assert_true(session.board.is_solid(Vector2i(0, 0)))
 	assert_true(not session.board.is_solid(session.dragon.body[0]))
 
 
-func test_cargo_starts_on_unoccupied_floor() -> void:
+func test_cargo_starts_on_unoccupied_track() -> void:
 	for seed_value in range(20):
 		var session := Session.new(Vector2i(10, 10), seed_value)
 		assert_true(session.cargo != Session.NO_CARGO)
@@ -66,7 +66,7 @@ func test_same_seed_repeats_cargo_placement() -> void:
 	assert_eq(first.cargo, second.cargo)
 
 
-func test_hitting_a_wall_ends_the_run() -> void:
+func test_hitting_a_tunnel_ends_the_run() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	session.dragon.turn(Vector2i.UP)
 	for i in 4:
@@ -123,14 +123,14 @@ func test_a_crashed_session_stays_still() -> void:
 	assert_eq(session.dragon.body, body)
 
 
-func test_filling_the_available_floor_leaves_no_cargo() -> void:
+func test_filling_the_available_track_leaves_no_cargo() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	var pickup := Vector2i(6, 5)
 
 	# Leave only the train's cells and the pickup cell open.
 	for cell in session.board.tiles:
 		if not session.dragon.body.has(cell) and cell != pickup:
-			session.board.tiles[cell] = "wall"
+			session.board.tiles[cell] = "tunnel"
 	session.cargo = pickup
 	session.dragon.turn(Vector2i.RIGHT)
 
