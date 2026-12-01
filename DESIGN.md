@@ -7,10 +7,10 @@ to learn where your project is headed. Replace each _italic prompt_.
 
 Cargo Train is a snake like game set in a nighttime freight yard. 
 The player guides a locomotive while collecting cargo crates. Every crate 
-adds one carriage and one point for each pickup. Our target board size is 
-14 × 14. The presentation uses simple train models, deep blue backgrounds 
-and scenery, as well as a warm amber lighting. Playing should feel calm 
-at first and increasingly tense as the train grows longer.
+adds one carriage and one point for each pickup. Our board size is 
+24 × 24. The presentation uses simple train models, a deep blue background, 
+as well as a warm amber lighting. Playing should feel calm  at first 
+and increasingly tense as the train grows longer.
 
 ## Menu choices
 
@@ -18,8 +18,14 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
+| Systems | Replays | A run records the level and steering inputs. Playing it back creates the same cargo placement, final train length, and the game over state.  |
 | _item_ | _group_ | _what you will be able to show_ |
-| _item_ | _group_ | _what you will be able to show_ |
+
+### Step 4 Plan: Replay Recording System
+Oliver will add a replay system that records the user inputs for steering in the exact sequence executed by the player. It will also record the starting seed and level data. This replay will create a new instance and feed the inputs at the recorded ticks while disabling live inputs. When a game ends, the user will have the option to watch a replay of the game. 
+
+### Step 5 Plan:
+-
 
 ## Words we use
 

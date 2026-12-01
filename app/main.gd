@@ -2,9 +2,9 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(14, 14)
+const GRID := Vector2i(24, 24)
 const TICK_SECONDS := 0.2
-const CAMERA_OFFSET := Vector3(0, 16, 12)
+const CAMERA_OFFSET := Vector3(0, 18, 14)
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
 	"ui_down": Vector2i.DOWN,
@@ -12,7 +12,8 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(GRID)
+var trip := TripReplay.new(GRID)
+var session: Session = trip.session
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
@@ -35,22 +36,33 @@ func _ready() -> void:
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo:
+		return
 	if session.over:
 		if event is InputEventKey and event.pressed:
-			_restart()
+			if event.keycode == KEY_R:
+				_watch_replay()
+			elif event.keycode == KEY_ENTER:
+				_restart()
+		return
+	if trip.playing:
 		return
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
-			session.dragon.turn(DIRECTIONS[action])
+			trip.turn(DIRECTIONS[action])
 
 
 func _process(delta: float) -> void:
 	if session.over:
 		return
+
+	if not trip.playing and not session.dragon.started:
+		return
+
 	_clock += delta
-	while _clock >= TICK_SECONDS:
+	while _clock >= TICK_SECONDS and not session.over:
 		_clock -= TICK_SECONDS
-		session.tick()
+		trip.tick()
 		_draw_dragon()
 
 
@@ -85,22 +97,35 @@ func _on_cargo_collected(total: int) -> void:
 
 
 func _update_score(total: int) -> void:
-	score_label.text = ("Cargo Train Game\nCargo collected: %d\nArrow keys to steer" % total)
+	var instructions := "Watching replay" if trip.playing else "Arrow keys to steer"
+	score_label.text = ("Cargo Train Game\nCargo collected: %d\n%s" % [total, instructions])
 
 
 func _on_crashed() -> void:
+	var message := "Replay finished!" if trip.playing else "The train derailed!"
 	score_label.text = (
-		"The train derailed!\nCargo collected: %d\nPress any key to start again" % session.score
+		"%s\nCargo collected: %d\nR: Watch replay | Enter: New run" % [message, session.score]
 	)
 
 
 func _restart() -> void:
-	session = Session.new(GRID)
+	_set_trip(TripReplay.new(GRID))
+
+
+func _watch_replay() -> void:
+	_set_trip(trip.playback())
+
+
+func _set_trip(next_trip: TripReplay) -> void:
+	trip = next_trip
+	session = trip.session
 	session.cargo_collected.connect(_on_cargo_collected)
 	session.crashed.connect(_on_crashed)
+
 	for segment in segments:
 		segment.queue_free()
 	segments.clear()
+
 	_clock = 0.0
 	_draw_dragon()
 	_draw_cargo()
