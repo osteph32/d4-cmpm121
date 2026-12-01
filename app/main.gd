@@ -38,15 +38,26 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
-	if session.over:
-		if event is InputEventKey and event.pressed:
-			if event.keycode == KEY_R:
-				_watch_replay()
-			elif event.keycode == KEY_ENTER:
-				_restart()
+
+	if event is InputEventKey and event.pressed:
+		var can_load := session.over or (not trip.playing and not session.dragon.started)
+		if event.keycode == KEY_L and can_load:
+			_load_replay()
+			return
+
+		if session.over:
+			match event.keycode:
+				KEY_R:
+					_watch_replay()
+				KEY_ENTER:
+					_restart()
+				KEY_S:
+					_save_replay()
+			return
+
+	if session.over or trip.playing:
 		return
-	if trip.playing:
-		return
+
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			trip.turn(DIRECTIONS[action])
@@ -97,19 +108,45 @@ func _on_cargo_collected(total: int) -> void:
 
 
 func _update_score(total: int) -> void:
-	var instructions := "Watching replay" if trip.playing else "Arrow keys to steer"
+	var instructions := "Arrow keys to steer"
+	if trip.playing:
+		instructions = "Watching replay"
+	elif not session.dragon.started:
+		instructions += " | L: Load saved replay"
 	score_label.text = ("Cargo Train Game\nCargo collected: %d\n%s" % [total, instructions])
 
 
 func _on_crashed() -> void:
 	var message := "Replay finished!" if trip.playing else "The train derailed!"
 	score_label.text = (
-		"%s\nCargo collected: %d\nR: Watch replay | Enter: New run" % [message, session.score]
+		"%s\nCargo collected: %d\nR: Replay | Enter: New run\nS: Save | L: Load saved replay"
+		% [message, session.score]
 	)
 
 
 func _restart() -> void:
 	_set_trip(TripReplay.new(GRID))
+
+
+func _save_replay() -> void:
+	var result := ReplayStore.save_trip(trip)
+	_on_crashed()
+	if result == OK:
+		score_label.text += "\nReplay saved."
+	else:
+		score_label.text += "\nSave failed: %s" % error_string(result)
+
+
+func _load_replay() -> void:
+	var loaded := ReplayStore.load_trip()
+	if loaded == null:
+		if session.over:
+			_on_crashed()
+		else:
+			_update_score(session.score)
+		score_label.text += "\nNo saved replay found."
+		return
+	_set_trip(loaded)
 
 
 func _watch_replay() -> void:

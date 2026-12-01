@@ -21,8 +21,17 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 | Systems | Replays | A run records the level and steering inputs. Playing it back creates the same cargo placement, final train length, and the game over state.  |
 | _item_ | _group_ | _what you will be able to show_ |
 
-### Step 4 Plan: Replay Recording System
-Oliver will add a replay system that records the user inputs for steering in the exact sequence executed by the player. It will also record the starting seed and level data. This replay will create a new instance and feed the inputs at the recorded ticks while disabling live inputs. When a game ends, the user will have the option to watch a replay of the game. 
+### Step 4: Replay and Recording System
+The replay system records the level, grid size, random seed,
+and steering inputs in order by simulation tick. The replay creates a fresh
+session and supplies the recorded inputs at the same ticks. Live steering
+is disabled during the replays.
+
+Controls:
+- R after a crash: replay the current run.
+- Enter after a crash or replay: start a new run.
+- S after a crash: save the completed run. This replaces the previous save.
+- L before starting or after a crash: load and play the saved run.
 
 ### Step 5 Plan:
 -

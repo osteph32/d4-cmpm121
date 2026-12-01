@@ -4,9 +4,9 @@
 class_name Stage
 extends Node3D
 
-const SKY_TOP := Color("1b2f4a")
-const HORIZON := Color("e0936a")  # dusk; the fog uses it too, so the floor melts into the sky
-const EARTH := Color("3a2f2a")  # warm dark ground beyond the board
+const SKY_TOP := Color("070f24")
+const HORIZON := Color("172d50")
+const EARTH := Color("0b1424")
 
 var rng := RandomNumberGenerator.new()  # seeded, so the stage looks the same every load
 
@@ -65,11 +65,13 @@ func _world() -> WorldEnvironment:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY  # cool from above
-	environment.ambient_light_energy = 0.5
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("91a9ce")
+	environment.ambient_light_sky_contribution = 0.0
+	environment.ambient_light_energy = 0.55
 	# AgX keeps hues as they brighten, so embers stay orange instead of going yellow-white.
 	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-	environment.tonemap_agx_contrast = 1.3
+	environment.tonemap_agx_contrast = 1.0
 	# The web renderer's color buffer tops out near 1.0, so the glow threshold sits
 	# just below that: only emissive materials (eyes, embers) bleed light.
 	environment.glow_enabled = true
@@ -83,8 +85,8 @@ func _world() -> WorldEnvironment:
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
 	environment.fog_light_color = HORIZON.darkened(0.2)
-	environment.fog_depth_begin = 22.0
-	environment.fog_depth_end = 70.0
+	environment.fog_depth_begin = 60.0
+	environment.fog_depth_end = 110.0
 	environment.fog_sky_affect = 0.0
 	var world := WorldEnvironment.new()
 	world.environment = environment
