@@ -1,22 +1,40 @@
-# D4 dev starter (proof of concept)
+# Cargo Train
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
-in `core/session.gd`.
+Guide a locomotive through a nighttime freight yard, collect crates, and don't
+derail: snake rules on a 28 × 28 grid, with the yard generated from a seed and
+replays of every run.
 
-| You want to | Run | What happens |
-| --- | --- | --- |
-| Get the tools | `deno task setup` | Downloads pinned Godot 4.7.2 and only its web export template into `.tools/` |
-| Make the art | `deno task art` | Runs `tools/build_art.py` with Blender as a Python library (`bpy`), writes `art/dragon_kit.glb` and `art/dragon_kit.blend` |
-| Make the art on an Intel Mac | `deno task art:lts` | Same script, Blender 4.5 LTS |
-| Check this computer | `deno task doctor` | Tries every step and prints a report to paste into Canvas |
-| See the kit in the game's lighting | `deno task kit` | Every piece in a row, plus a sample dragon bending through turns |
-| Play it | `deno task dev` | Runs the game in a native window |
-| Open the editor | `deno task edit` | The graphical editor is still there when you want it |
-| Look at the kit in Blender | `deno task blender` | Opens `art/dragon_kit.blend` in the Blender app, if installed (optional) |
-| Check before commit | `deno task ci` | Boundary check, format check, lint, import, tests, web export into `dist/` |
-| Check that `core/` stays engine-free | `deno task boundary` | Fails if a `core/` script extends a node or uses input, the scene tree, or the screen |
-| See the web build | `deno task preview` | Serves `dist/` locally |
+Play it now: **https://osteph32.github.io/d4-cmpm121/**
+
+![Cargo Train gameplay](screenshots/gameplay.png)
+
+## How to play
+
+- **Arrow keys**: steer. It waits for your first key before moving.
+- Each crate = **1 point and 1 carriage**. Hitting walls or your own train ends
+  the run.
+- After a crash: **R** replay, **Enter** new run, **S** save, **L** load a saved
+  replay (L also works before starting). Live steering is ignored during a
+  replay.
+
+## How to run it locally
+
+See `DESIGN.md` for the design and how to add a tile kind. The starter task
+workflow is unchanged:
+
+| You want to                          | Run                  | What happens                                                                                                               |
+| ------------------------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Get the tools                        | `deno task setup`    | Downloads pinned Godot 4.7.2 and only its web export template into `.tools/`                                               |
+| Make the art                         | `deno task art`      | Runs `tools/build_art.py` with Blender as a Python library (`bpy`), writes `art/dragon_kit.glb` and `art/dragon_kit.blend` |
+| Make the art on an Intel Mac         | `deno task art:lts`  | Same script, Blender 4.5 LTS                                                                                               |
+| Check this computer                  | `deno task doctor`   | Tries every step and prints a report to paste into Canvas                                                                  |
+| See the kit in the game's lighting   | `deno task kit`      | Every piece in a row, plus a sample dragon bending through turns                                                           |
+| Play it                              | `deno task dev`      | Runs the game in a native window                                                                                           |
+| Open the editor                      | `deno task edit`     | The graphical editor is still there when you want it                                                                       |
+| Look at the kit in Blender           | `deno task blender`  | Opens `art/dragon_kit.blend` in the Blender app, if installed (optional)                                                   |
+| Check before commit                  | `deno task ci`       | Boundary check, format check, lint, import, tests, web export into `dist/`                                                 |
+| Check that `core/` stays engine-free | `deno task boundary` | Fails if a `core/` script extends a node or uses input, the scene tree, or the screen                                      |
+| See the web build                    | `deno task preview`  | Serves `dist/` locally                                                                                                     |
 
 Once, before your first push: in your repository's **Settings > Pages**, set **Source** to
 **GitHub Actions** (a repository made from a template does not inherit this). Then every
@@ -144,12 +162,12 @@ package 250 to 400 MB; about 1.5 GB on disk). Use Wi-Fi such as eduroam or ResWi
 hotspot, for the first `deno task setup` and `deno task art`.
 Set `GODOT=/path/to/godot` to use your own Godot 4.7.2 instead of `.tools/`.
 
-| Platform | Godot tasks | `deno task art` |
-| --- | --- | --- |
-| Mac (Apple Silicon), Windows (x64 or ARM) | yes | yes |
-| Mac (Intel) | yes | use `deno task art:lts` (Blender 5 dropped Intel Macs) |
-| Linux x86_64, including x86 Chromebooks | yes | yes, after installing the libraries below |
-| Linux ARM, including ARM Chromebooks | yes | no: Blender's Python package has no ARM Linux build |
+| Platform                                  | Godot tasks | `deno task art`                                        |
+| ----------------------------------------- | ----------- | ------------------------------------------------------ |
+| Mac (Apple Silicon), Windows (x64 or ARM) | yes         | yes                                                    |
+| Mac (Intel)                               | yes         | use `deno task art:lts` (Blender 5 dropped Intel Macs) |
+| Linux x86_64, including x86 Chromebooks   | yes         | yes, after installing the libraries below              |
+| Linux ARM, including ARM Chromebooks      | yes         | no: Blender's Python package has no ARM Linux build    |
 
 On Linux (Debian, Ubuntu, Chromebook), install what minimal systems lack:
 
