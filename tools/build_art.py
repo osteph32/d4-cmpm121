@@ -105,7 +105,7 @@ def make_materials():
         "L": pbr_material("LinePaint", "#e6b63c", roughness=0.7),
         "C": pbr_material("Rock", "#34323a", roughness=0.95),
         "M": pbr_material("Moss", "#556244", roughness=1.0),
-        "c": pbr_material("Cargo", "#ffb347", roughness=0.7),
+        "c": pbr_material("Cargo", "#ffb347", roughness=0.7, emission="#ff8c1a", strength=1.5),
         "b": pbr_material("CargoBands", "#293544", metallic=0.5, roughness=0.4),
     })
 
