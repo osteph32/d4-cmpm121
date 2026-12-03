@@ -2,15 +2,22 @@
   "level": "default_yard_v1",
   "grid": [24, 24],
   "seed": 987,
-  "total_ticks": 23,
+  "total_ticks": 15,
   "turns": [
-    {"tick": 0, "direction": [0, -1]},
-    {"tick": 11, "direction": [-1, 0]}
+    { "tick": 0, "direction": [1, 0] },
+    { "tick": 1, "direction": [0, -1] },
+    { "tick": 9, "direction": [1, 0] }
   ],
   "expected": {
     "score": 1,
     "over": true,
-    "cargo": [14, 12],
-    "body": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]
+    "cargo": [2, 4],
+    "body": [
+      [19, 4],
+      [18, 4],
+      [17, 4],
+      [16, 4],
+      [15, 4]
+    ]
   }
 }

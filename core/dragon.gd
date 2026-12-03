@@ -3,6 +3,7 @@ class_name Dragon
 extends RefCounted
 
 const MAX_QUEUED_TURNS := 2
+const SPAWN_LENGTH := 4
 
 var size: Vector2i
 var body: Array[Vector2i] = []  # head first

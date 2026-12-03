@@ -2,7 +2,7 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(24, 24)
+const GRID := Vector2i(28, 28)
 const TICK_SECONDS := 0.2
 const CAMERA_OFFSET := Vector3(0, 18, 14)
 const DIRECTIONS := {

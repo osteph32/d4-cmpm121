@@ -16,7 +16,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _init(grid_size: Vector2i, random_seed: int = 121) -> void:
-	board = Board.bordered(grid_size)
+	board = Board.seeded(grid_size, random_seed)
 	dragon = Dragon.new(grid_size)
 	_rng.seed = random_seed
 	_spawn_cargo()

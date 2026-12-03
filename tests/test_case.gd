@@ -14,6 +14,11 @@ func assert_almost_eq(actual: float, expected: float) -> void:
 		failures.append("expected ~%s, got %s" % [expected, actual])
 
 
+func assert_ne(actual: Variant, expected: Variant) -> void:
+	if actual == expected:
+		failures.append("expected not %s" % [expected])
+
+
 func assert_true(condition: bool) -> void:
 	if not condition:
 		failures.append("expected true")

@@ -6,11 +6,16 @@ const TEST_PATH := "user://replay_store_test.json"
 func test_saved_trip_loads_with_the_same_ending() -> void:
 	var trip := TripReplay.new(Vector2i(24, 24), 987)
 	trip.turn(Vector2i.UP)
-	for i in 11:
+	for i in 48:
+		if trip.session.over:
+			break
 		trip.tick()
 	trip.turn(Vector2i.LEFT)
-	for i in 12:
-		trip.tick()
+	if not trip.session.over:
+		for i in 48:
+			if trip.session.over:
+				break
+			trip.tick()
 
 	assert_eq(ReplayStore.save_trip(trip, TEST_PATH), OK)
 	var replay := ReplayStore.load_trip(TEST_PATH)

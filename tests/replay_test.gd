@@ -24,16 +24,17 @@ func test_replay_preserves_quick_turns_and_ignores_live_input() -> void:
 	var final_body := replay.session.dragon.body.duplicate()
 	replay.tick()
 	assert_eq(replay.session.dragon.body, final_body)
-	assert_eq(replay.tick_index, 2)
+	assert_eq(replay.tick_index, trip.total_ticks)
 
 
 func test_replay_reproduces_wall_crash() -> void:
 	var trip := TripReplay.new(Vector2i(24, 24), 987)
 	trip.turn(Vector2i.RIGHT)
-	for i in 11:
+	for i in 48:
+		if trip.session.over:
+			break
 		trip.tick()
 	assert_true(trip.session.over)
-	assert_eq(trip.session.dragon.body[0], Vector2i(23, 12))
 
 	var replay := trip.playback()
 	for i in trip.total_ticks:

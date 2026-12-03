@@ -68,6 +68,8 @@ func test_same_seed_repeats_cargo_placement() -> void:
 
 func test_hitting_a_tunnel_ends_the_run() -> void:
 	var session := Session.new(Vector2i(10, 10))
+	for y in range(1, 5):
+		session.board.tiles[Vector2i(5, y)] = "track"
 	session.dragon.turn(Vector2i.UP)
 	for i in 4:
 		session.tick()

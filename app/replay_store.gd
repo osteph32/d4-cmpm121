@@ -41,7 +41,7 @@ static func load_trip(path: String = SAVE_PATH) -> TripReplay:
 	if not _valid(data):
 		return null
 
-	var replay := TripReplay.new(Vector2i(24, 24), int(data.seed))
+	var replay := TripReplay.new(Vector2i(int(data.grid[0]), int(data.grid[1])), int(data.seed))
 	replay.playing = true
 	replay.total_ticks = int(data.total_ticks)
 
@@ -70,7 +70,7 @@ static func _valid(data: Variant) -> bool:
 		return false
 	if data.get("version") != 1 or data.get("level") != TripReplay.LEVEL_ID:
 		return false
-	if not _pair(data.get("grid")) or data.grid[0] != 24 or data.grid[1] != 24:
+	if not _pair(data.get("grid")) or int(data.grid[0]) < 1 or int(data.grid[1]) < 1:
 		return false
 	if not _integer(data.get("seed")) or abs(data.seed) > 2147483647:
 		return false
